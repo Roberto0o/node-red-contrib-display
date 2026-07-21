@@ -11,53 +11,27 @@ can be shown directly on the flow canvas.
 - Render sanitized Markdown or sandboxed interactive HTML inside the editor.
 - Insert live values with placeholders such as `${msg.payload}` and
   `${msg.sensor.temperature}`.
-- Edit content and check its rendered result in the **Content** tab.
-- Remember values from separate messages until each property is overwritten.
-- Set a maximum number of editor updates per chosen number of seconds.
-- Enable or disable the physical input port.
-- Resize from every edge or corner and keep the size after deployment.
-- Scroll by hovering over the content. Use Ctrl/Cmd-wheel to change only that
-  card's content zoom; the Node-RED page is not zoomed.
-- Enable **Hide scrollbars** to keep wheel/touch scrolling without visible
-  bars. When disabled, scrollbars appear automatically only when needed.
-- Use **Flat design** for a rounded, content-only card without a header or
-  visible border.
-- Enable **Transparent content background** from **Properties**.
-- Use Node-RED's native **Appearance** tab to choose the header icon or hide
-  the name.
-- Embed links, images, tables, and iframes, including YouTube videos when the
-  target website permits embedding.
+- Embed links, images, tables, and iframes are available.
+- 
+  
+# Properties
+- Enable or disable input to the display.
+- Enable memory to remember old placeholder values when new messages come in.
+- Flatten the node to only show the markdown/html content
+- Make the background transparent for clean html designs.
+- Hide scrollbars if your content overflows.
+- Set max rates for the amount of updates allowed.
 
 ## Behaviour
 
-1. Add a Display node to a flow.
-2. Configure its input, remembered-value behaviour, update rate, and Flat
-   design setting under **Properties**.
-3. Choose Markdown or HTML and write the template under **Content**.
-4. Select the icon or hide the name under **Appearance**.
-5. Connect one or more nodes to its input and deploy the flow.
+The display node can be designed however the user pleases. The limitations are few, but caution should be applied when using the display as a complex script executioner.
+The display node behaves as an editor only node. This means that this node is meant for editor views only. I recommend to disable the node, if your display uses complex rendering to avoid computing unnecerasry things and if you are about to deploy your final result to your machine.
 
-When **Remember old message values** is enabled, incoming objects are merged by
-property. Values absent from a newer message keep their previous value. When it
-is disabled, every message is treated as a complete new snapshot.
 
-The default update limit is one update per five seconds. Both values are
-editable. **Unlimited** removes the delay; its warning icon explains the
-editor-performance risk on busy flows.
-
-HTML zoom scales the rendered page itself. Responsive and percentage-sized
-layouts continue filling the card, while fixed pixel sizes and text visibly
-grow or shrink.
-
-Content fills the card edge-to-edge and uses the same generous rounded corners
-in normal and Flat designs. **Transparent content background** removes its
-white fill without changing the header. The header
-and overlaid border remain available for selecting, moving, double-clicking,
-and opening the context menu without blocking links or controls. Once
-selected, invisible resize areas are indicated by the mouse cursor.
 
 ## Placeholders
 
+Place holders are written in both html and markdown using `${msg.payload}`.
 Use explicit scopes when possible:
 
 ```text
