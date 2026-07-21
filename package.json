@@ -1,0 +1,46 @@
+{
+  "name": "node-red-contrib-display",
+  "version": "0.7.11",
+  "description": "A live, resizable Markdown and HTML display node for the Node-RED editor.",
+  "keywords": [
+    "node-red",
+    "node-red-contrib",
+    "display",
+    "markdown",
+    "monitor",
+    "editor"
+  ],
+  "homepage": "https://github.com/Roberto0o/node-red-contrib-display#readme",
+  "bugs": {
+    "url": "https://github.com/Roberto0o/node-red-contrib-display/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Roberto0o/node-red-contrib-display.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Robert W. (Robert0)",
+    "url": "https://github.com/Roberto0o"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "test": "node --check display.js && node --check resources/display-editor.js && node --test test/*.test.js"
+  },
+  "files": [
+    "display.js",
+    "display.html",
+    "resources",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "node-red": {
+    "version": ">=5.0.0",
+    "nodes": {
+      "display": "display.js"
+    }
+  }
+}

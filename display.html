@@ -1,0 +1,325 @@
+<link rel="stylesheet" type="text/css" href="resources/node-red-contrib-display/display.css">
+<script type="text/javascript" src="resources/node-red-contrib-display/display-editor.js"></script>
+
+<script type="text/html" data-template-name="display">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Display">
+    </div>
+    <div class="form-row">
+        <label for="node-input-enable-input"><i class="fa fa-sign-in"></i> Input</label>
+        <label for="node-input-enable-input" style="width:70%">
+            <input type="checkbox" id="node-input-enable-input" style="display:inline-block; width:22px; vertical-align:top;">
+            Enable the input port
+        </label>
+        <input type="hidden" id="node-input-inputs">
+    </div>
+    <div class="form-row">
+        <label for="node-input-rememberValues"><i class="fa fa-history"></i> Values</label>
+        <label for="node-input-rememberValues" style="width:70%">
+            <input type="checkbox" id="node-input-rememberValues" style="display:inline-block; width:22px; vertical-align:top;">
+            Remember old message values
+        </label>
+    </div>
+    <div class="form-row">
+        <label for="node-input-flatDesign"><i class="fa fa-square-o"></i> Design</label>
+        <label for="node-input-flatDesign" style="width:70%">
+            <input type="checkbox" id="node-input-flatDesign" style="display:inline-block; width:22px; vertical-align:top;">
+            Flat design (content only)
+        </label>
+    </div>
+    <div class="form-row">
+        <label for="node-input-transparentBackground"><i class="fa fa-adjust"></i> Background</label>
+        <label for="node-input-transparentBackground" style="width:70%">
+            <input type="checkbox" id="node-input-transparentBackground" style="display:inline-block; width:22px; vertical-align:top;">
+            Transparent content background
+        </label>
+    </div>
+    <div class="form-row">
+        <label for="node-input-hideScrollbars"><i class="fa fa-bars"></i> Scrollbars</label>
+        <label for="node-input-hideScrollbars" style="width:70%">
+            <input type="checkbox" id="node-input-hideScrollbars" style="display:inline-block; width:22px; vertical-align:top;">
+            Hide scrollbars
+        </label>
+    </div>
+    <div class="form-row">
+        <label for="node-input-allowSameOrigin"><i class="fa fa-code"></i> HTML access</label>
+        <label for="node-input-allowSameOrigin" style="width:70%">
+            <input type="checkbox" id="node-input-allowSameOrigin" style="display:inline-block; width:22px; vertical-align:top;">
+            Allow local scripts and styles
+            <span id="display-html-origin-warning" class="display-html-origin-warning" aria-label="Trusted HTML can access the Node-RED editor"><i class="fa fa-exclamation-triangle"></i></span>
+        </label>
+    </div>
+    <div class="form-row display-rate-row">
+        <label for="node-input-rateCount"><i class="fa fa-tachometer"></i> Max rate</label>
+        <div class="display-rate-control">
+            <div id="display-rate-limited-fields" class="display-rate-limited-fields">
+                <input type="number" id="node-input-rateCount" min="1" step="1">
+                <span>update(s) per</span>
+                <input type="number" id="node-input-rateSeconds" min="0.1" step="0.1">
+                <span>second(s)</span>
+            </div>
+            <label for="node-input-unlimitedUpdates" class="display-rate-unlimited">
+                <input type="checkbox" id="node-input-unlimitedUpdates">
+                Unlimited
+                <span id="display-rate-warning" class="display-rate-warning" aria-label="Unlimited updates may reduce editor performance"><i class="fa fa-exclamation-triangle"></i></span>
+            </label>
+        </div>
+    </div>
+</script>
+
+<script type="text/javascript">
+(function() {
+    function assignDefaultName(node) {
+        if (String(node.name || "").trim()) return;
+        var used = {};
+        RED.nodes.eachNode(function(candidate) {
+            if (candidate !== node && candidate.type === "display" && candidate.z === node.z) {
+                used[candidate.name] = true;
+            }
+        });
+        var index = 1;
+        while (used["Display " + index]) index += 1;
+        node.name = "Display " + index;
+    }
+
+    RED.editor.registerEditPane("display-content-pane", function(node) {
+        return {
+            label: "Content",
+            name: "Content",
+            iconClass: "fa fa-code",
+            create: function(container) {
+                var pane = this;
+                var editorId = "display-content-editor-" + Math.floor(Math.random() * 1000000);
+                var form = $('<form class="dialog-form form-horizontal display-description-form" autocomplete="off"></form>').appendTo(container);
+                var formatRow = $('<div class="form-row display-description-format-row"></div>').appendTo(form);
+                $('<label for="display-content-type"><i class="fa fa-code"></i> Format</label>').appendTo(formatRow);
+                pane.contentType = $('<select id="display-content-type" style="width:70%"><option value="markdown">Markdown</option><option value="html">HTML</option></select>')
+                    .val(node.contentType === "html" ? "html" : "markdown")
+                    .appendTo(formatRow);
+                $('<div class="form-row display-editor-help">Use <code>${msg.topic}</code>, <code>${flow.key}</code>, <code>${global.key}</code>, or <code>${env.name}</code>. Missing values remain visible.</div>').appendTo(form);
+                var tabs = $('<div class="form-row display-editor-tabs" role="tablist" aria-label="Display content"></div>').appendTo(form);
+                pane.editTab = $('<button type="button" class="red-ui-button selected" role="tab" aria-selected="true">Edit Markdown</button>').appendTo(tabs);
+                pane.previewTab = $('<button type="button" class="red-ui-button" role="tab" aria-selected="false">Preview</button>').appendTo(tabs);
+                pane.editorRow = $('<div class="form-row node-text-editor-row display-description-content-row display-markdown-editor-row"></div>').appendTo(form);
+                $('<div class="node-text-editor"></div>').attr("id", editorId).appendTo(pane.editorRow);
+                pane.previewRow = $('<div class="form-row node-text-editor-row display-description-content-row display-markdown-preview-row" style="display:none"></div>').appendTo(form);
+                pane.preview = $('<div class="display-markdown-preview red-ui-help"></div>').appendTo(pane.previewRow);
+                pane.editor = RED.editor.createEditor({
+                    id: editorId,
+                    mode: node.contentType === "html" ? "ace/mode/html" : "ace/mode/markdown",
+                    stateId: RED.editor.generateViewStateId("node", node, "display-content"),
+                    value: node.template || ""
+                });
+                pane.updatePreview = function() {
+                    var currentAllowSameOrigin = $("#node-input-allowSameOrigin").length
+                        ? $("#node-input-allowSameOrigin").prop("checked")
+                        : node.allowSameOrigin === true;
+                    window.DisplayNodeEditor.renderPreview(pane.preview[0], pane.editor.getValue(), pane.contentType.val(), currentAllowSameOrigin === true);
+                };
+                pane.updateFormat = function() {
+                    var html = pane.contentType.val() === "html";
+                    pane.editTab.text(html ? "Edit HTML" : "Edit Markdown");
+                    pane.editor.getSession().setMode(html ? "ace/mode/html" : "ace/mode/markdown");
+                    pane.updatePreview();
+                };
+                pane.showContentTab = function(preview) {
+                    pane.editTab.toggleClass("selected", !preview).attr("aria-selected", String(!preview));
+                    pane.previewTab.toggleClass("selected", preview).attr("aria-selected", String(preview));
+                    pane.editorRow.toggle(!preview);
+                    pane.previewRow.toggle(preview);
+                    if (preview) pane.updatePreview();
+                    else pane.editor.resize();
+                };
+                pane.editTab.on("click", function() { pane.showContentTab(false); });
+                pane.previewTab.on("click", function() { pane.showContentTab(true); });
+                pane.contentType.on("change", pane.updateFormat);
+                pane.editor.getSession().on("change", pane.updatePreview);
+                pane.updateFormat();
+                var editorTabList = container.parent().prev("ul");
+                pane.orderEditorTabs = function() {
+                    var contentTab = editorTabList.children("#red-ui-tab-display-content-pane");
+                    var appearanceTab = editorTabList.children("#red-ui-tab-editor-tab-appearance");
+                    if (contentTab.length && appearanceTab.length) {
+                        contentTab.insertBefore(appearanceTab);
+                        if (pane.tabOrderObserver) pane.tabOrderObserver.disconnect();
+                    }
+                };
+                if (editorTabList.length && window.MutationObserver) {
+                    pane.tabOrderObserver = new MutationObserver(pane.orderEditorTabs);
+                    pane.tabOrderObserver.observe(editorTabList[0], { childList: true });
+                }
+                window.setTimeout(pane.orderEditorTabs, 0);
+            },
+            resize: function() {
+                if (this.editor) this.editor.resize();
+            },
+            close: function() {
+                if (this.tabOrderObserver) this.tabOrderObserver.disconnect();
+                if (this.editor) {
+                    this.editor.destroy();
+                    this.editor = null;
+                }
+            },
+            show: function() {
+                if (this.editor) {
+                    this.editor.resize();
+                    this.editor.focus();
+                }
+            },
+            apply: function(editState) {
+                var template = this.editor ? this.editor.getValue() : node.template || "";
+                var contentType = this.contentType && this.contentType.val() === "html" ? "html" : "markdown";
+                if (template !== node.template) {
+                    editState.changes.template = node.template;
+                    editState.changed = true;
+                    node.template = template;
+                }
+                if (contentType !== node.contentType) {
+                    editState.changes.contentType = node.contentType;
+                    editState.changed = true;
+                    node.contentType = contentType;
+                }
+                window.DisplayNodeEditor.refreshNode(node);
+            }
+        };
+    }, function(node) {
+        return node && node.type === "display";
+    });
+
+    RED.nodes.registerType("display", {
+        category: "common",
+        color: "#c0deed",
+        defaults: {
+            name: { value: "" },
+            // Defining info suppresses Node-RED's generic Description pane;
+            // the filtered pane above provides the display Content tab.
+            info: { value: "" },
+            template: { value: "### Display\n\n${msg.payload}" },
+            contentType: { value: "markdown" },
+            rememberValues: { value: true },
+            flatDesign: { value: false },
+            transparentBackground: { value: false },
+            hideScrollbars: { value: false },
+            allowSameOrigin: { value: false },
+            inputs: {
+                value: 1,
+                validate: function(value) {
+                    return Number(value) === 0 || Number(value) === 1;
+                }
+            },
+            maxUpdates: {
+                value: 5,
+                required: true,
+                validate: function(value) {
+                    var number = Number(value);
+                    return Number.isFinite(number) && number >= 0;
+                }
+            },
+            rateCount: {
+                value: 1,
+                required: true,
+                validate: function(value) {
+                    var number = Number(value);
+                    return Number.isInteger(number) && number > 0;
+                }
+            },
+            rateSeconds: {
+                value: 5,
+                required: true,
+                validate: function(value) {
+                    var number = Number(value);
+                    return Number.isFinite(number) && number > 0;
+                }
+            },
+            unlimitedUpdates: { value: false },
+            displayWidth: { value: 320 },
+            displayHeight: { value: 180 },
+            displayZoom: { value: 1 }
+        },
+        inputs: 1,
+        outputs: 0,
+        icon: "font-awesome/fa-desktop",
+        paletteLabel: "display",
+        // Returning an empty label while hidden also suppresses Node-RED's
+        // hover tooltip; the visible fallback remains the normal Display.
+        label: function() { return this.l === false ? "" : (this.name || "Display"); },
+        showLabel: true,
+        onadd: function() {
+            // Imports, copies, and library inserts also trigger onadd. Only
+            // fill genuinely missing values so their saved appearance and
+            // custom dimensions are preserved.
+            assignDefaultName(this);
+            if (this.inputs == null) this.inputs = 1;
+            if (!Number.isFinite(Number(this.displayWidth))) this.displayWidth = 320;
+            if (!Number.isFinite(Number(this.displayHeight))) this.displayHeight = 180;
+            if (!Number.isFinite(Number(this.displayZoom))) this.displayZoom = 1;
+            if (!Number.isInteger(Number(this.rateCount)) || Number(this.rateCount) < 1) this.rateCount = 1;
+            if (!Number.isFinite(Number(this.rateSeconds)) || Number(this.rateSeconds) <= 0) this.rateSeconds = 5;
+            if (typeof this.unlimitedUpdates !== "boolean") this.unlimitedUpdates = false;
+            if (this.contentType !== "html") this.contentType = "markdown";
+            if (typeof this.flatDesign !== "boolean") this.flatDesign = false;
+            if (typeof this.transparentBackground !== "boolean") this.transparentBackground = false;
+            if (typeof this.hideScrollbars !== "boolean") this.hideScrollbars = false;
+            if (typeof this.allowSameOrigin !== "boolean") this.allowSameOrigin = false;
+        },
+        onpaletteadd: function() {
+            window.DisplayNodeEditor.start();
+        },
+        onpaletteremove: function() {
+            window.DisplayNodeEditor.stop();
+        },
+        oneditprepare: function() {
+            $("#node-input-enable-input").prop("checked", Number(this.inputs) !== 0);
+            $("#node-input-rememberValues").prop("checked", this.rememberValues !== false);
+            $("#node-input-flatDesign").prop("checked", this.flatDesign === true);
+            $("#node-input-transparentBackground").prop("checked", this.transparentBackground === true);
+            $("#node-input-hideScrollbars").prop("checked", this.hideScrollbars === true);
+            $("#node-input-allowSameOrigin").prop("checked", this.allowSameOrigin === true);
+            $("#node-input-rateCount").val(String(this.rateCount == null ? 1 : this.rateCount));
+            $("#node-input-rateSeconds").val(String(this.rateSeconds == null ? 5 : this.rateSeconds));
+            $("#node-input-unlimitedUpdates").prop("checked", this.unlimitedUpdates === true);
+            function updateRateFields() {
+                var unlimited = $("#node-input-unlimitedUpdates").prop("checked");
+                $("#display-rate-limited-fields").toggle(!unlimited);
+                $("#display-rate-warning").toggle(unlimited);
+            }
+            function updateHtmlOriginWarning() {
+                $("#display-html-origin-warning").toggle($("#node-input-allowSameOrigin").prop("checked"));
+            }
+            $("#node-input-unlimitedUpdates").on("change", updateRateFields);
+            $("#node-input-allowSameOrigin").on("change", updateHtmlOriginWarning);
+            RED.popover.tooltip($("#display-rate-warning"), "Unlimited updates may reduce editor performance.");
+            RED.popover.tooltip($("#display-html-origin-warning"), "Trusted HTML can access the Node-RED editor. Enable this only when local modules or styles require the editor origin.");
+            updateRateFields();
+            updateHtmlOriginWarning();
+        },
+        oneditsave: function() {
+            this.inputs = $("#node-input-enable-input").prop("checked") ? 1 : 0;
+            this.rememberValues = $("#node-input-rememberValues").prop("checked");
+            this.flatDesign = $("#node-input-flatDesign").prop("checked");
+            this.transparentBackground = $("#node-input-transparentBackground").prop("checked");
+            this.hideScrollbars = $("#node-input-hideScrollbars").prop("checked");
+            this.allowSameOrigin = $("#node-input-allowSameOrigin").prop("checked");
+            this.rateCount = Math.max(1, Math.round(Number($("#node-input-rateCount").val()) || 1));
+            this.rateSeconds = Math.max(0.1, Number($("#node-input-rateSeconds").val()) || 5);
+            this.unlimitedUpdates = $("#node-input-unlimitedUpdates").prop("checked");
+            $("#node-input-inputs").val(this.inputs);
+            window.DisplayNodeEditor.refreshNode(this);
+        }
+    });
+})();
+</script>
+
+<script type="text/html" data-help-name="display">
+    <p>Shows live Markdown or isolated interactive HTML directly on the flow canvas.</p>
+    <h3>Content</h3>
+    <p>Edit the template and open its preview in the <b>Content</b> tab.</p>
+    <p><code>${msg.payload}</code>, <code>${flow.key}</code>, <code>${global.key}</code>, and <code>${env.name}</code> insert live values. Nested paths are supported. Missing values remain as placeholders.</p>
+    <h3>Updates</h3>
+    <p><b>Remember old message values</b> merges partial messages, so properties keep their last value until overwritten. Disable it to render each message as a fresh snapshot.</p>
+    <p><b>Max rate</b> accepts a number of updates per number of seconds. The first message renders immediately; messages inside the following interval are discarded. <b>Unlimited</b> accepts every message.</p>
+    <h3>Display</h3>
+    <p>Resize from any edge. Wheel scrolls content; Ctrl/Cmd-wheel changes only that card's content zoom. <b>Hide scrollbars</b> keeps scrolling available without visible bars; when disabled, bars appear only when needed. <b>Flat design</b> shows content only. <b>Transparent content background</b> removes the white content fill. Use <b>Appearance</b> for the icon and label.</p>
+    <p>HTML is isolated by default. <b>Allow local scripts and styles</b> gives trusted HTML editor-origin access for local assets. It can access the editor. Do not display secrets.</p>
+</script>
