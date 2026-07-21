@@ -1,10 +1,10 @@
-# Display
-
 `node-red-contrib-display`
 
 Display adds live, resizable Markdown and HTML cards to the Node-RED editor.
 Values from messages, flow context, global context, and environment variables
 can be shown directly on the flow canvas.
+
+<img width="576" height="322" alt="image" src="https://github.com/user-attachments/assets/1ffa7583-829f-4f36-b84f-90baac06a1cc" />
 
 ## Features
 
@@ -54,6 +54,55 @@ links, and buttons work without access to the Node-RED editor page.
 
 Iframe URLs may still be blocked by the target website, browser policy, or the
 Node-RED editor's content-security policy.
+
+
+# Example 01
+*Zooming*
+<img width="532" height="306" alt="Bezig met opnemen 2026-07-21 194311" src="https://github.com/user-attachments/assets/0fb0c86c-11d6-412d-bf75-30d71e28c65f" />
+
+# Example 01
+*Live data*
+<img width="1286" height="400" alt="2026-07-21 183235" src="https://github.com/user-attachments/assets/47bba96d-e0b1-46b6-8445-426d1031355d" />
+
+# Example 02
+*Live data*
+<img width="1026" height="424" alt="Bezig met opnemen 2026-07-21 183347" src="https://github.com/user-attachments/assets/69dddb95-3302-4143-a867-2d86bf09d296" />
+
+# Example 03
+*Live status*
+<img width="948" height="254" alt="Bezig met opnemen 2026-07-21 183615" src="https://github.com/user-attachments/assets/4a2555b1-a537-426b-838f-016235d7d716" />
+
+# Example 04
+*Memory*
+<img width="1060" height="448" alt="Bezig met opnemen 2026-07-21 183652" src="https://github.com/user-attachments/assets/881e7b9a-3058-41e6-9dfd-589e3b385f44" />
+
+# Example 05
+*GIFs and images*
+<img width="572" height="534" alt="Bezig met opnemen 2026-07-21 184039" src="https://github.com/user-attachments/assets/2cf77424-8e8f-429e-a5ab-f0fc5f72f381" />
+
+# Example 06
+*Websites*
+<img width="966" height="610" alt="Bezig met opnemen 2026-07-21 184245" src="https://github.com/user-attachments/assets/369c9607-5f65-4f37-b3db-008b990f1c52" />
+
+# Example 07
+*Node-RED Dashboard*
+<img width="532" height="476" alt="Bezig met opnemen 2026-07-21 192427" src="https://github.com/user-attachments/assets/d822896a-b3b0-4433-bf11-fd00372edaa5" />
+
+# Example 08
+*Youtube?*
+<img width="710" height="476" alt="Bezig met opnemen 2026-07-21 192536" src="https://github.com/user-attachments/assets/f6b8fe05-628a-45cb-84b5-2c7505e8495a" />
+
+# Example 09
+*Resizing*
+<img width="1110" height="702" alt="Bezig met opnemen 2026-07-21 192630" src="https://github.com/user-attachments/assets/e9c38eaa-9881-419b-9b99-413ec4829156" />
+
+# Example 10
+*Scrollbars*
+<img width="1138" height="470" alt="Bezig met opnemen 2026-07-21 192713" src="https://github.com/user-attachments/assets/e3c20c1a-cb14-4cc5-94d9-2b0c007f9f0d" />
+
+# Example 11
+*High Responsiveness*
+<img width="938" height="598" alt="Bezig met opnemen 2026-07-21 192754" src="https://github.com/user-attachments/assets/5ef27c31-80ec-4b81-83f2-63b76e858ab9" />
 
 ## Security
 
